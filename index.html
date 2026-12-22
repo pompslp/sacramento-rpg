@@ -1225,6 +1225,9 @@
   </nav>
 
   <div class="top-utilities">
+    <button type="button" class="btn-ghost" id="btnOpenAccountModal" title="Registrar ou Entrar na Conta (Salva suas fichas automaticamente!)">
+      👤 <span id="topAccountLabel">Entrar / Registrar</span>
+    </button>
     <button type="button" class="btn-gold" id="btnOpenAiDrawer">✨ Preencher por Texto / IA</button>
     <button type="button" class="btn-crimson" id="btnDownloadPdfTop">📄 Baixar PDF Oficial</button>
     <button type="button" class="btn-ghost" id="btnThemeToggle" title="Alternar entre Modo Escuro e Modo Claro">☀️ Modo Claro</button>
@@ -1273,11 +1276,12 @@
       </div>
 
       <div class="ai-trigger-strip">
-        <div style="font-size:0.77rem; line-height:1.3;">
+        <div style="font-size:0.76rem; line-height:1.3;">
           <strong style="color:var(--gold-bright); display:block;">Preguiça de montar ficha?</strong>
-          <span>Cole a história do PJ ou suba um PDF já pronto!</span>
+          <span>Gere por texto, PDF ou teste 1 clique:</span>
         </div>
-        <div style="display:flex; gap:5px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+          <button type="button" class="btn-surface" id="btnQuickValentino" title="Preencher ficha completa de Valentino Montenegro (Ás de Ouro)">🃏 Valentino</button>
           <button type="button" class="btn-surface" id="btnAutoLevelUp" title="Completa pontos do Nível atual">⚡ Auto-Nv</button>
           <button type="button" class="btn-crimson" id="btnOpenAiDrawer2" style="padding:6px 10px; font-size:0.78rem;">✨ Texto &rarr; Ficha</button>
         </div>
@@ -1375,28 +1379,48 @@
         <div class="pain-effect-alert" id="painEffectBanner"></div>
       </div>
 
-      <!-- TAMBOR DE MUNIÇÃO INTERATIVO -->
-      <div class="revolver-box">
-        <div class="cylinder-wrap">
-          <svg id="cylinderSvg" class="cylinder-svg" viewBox="0 0 100 100" title="Clique para disparar 1 bala!">
-            <circle cx="50" cy="50" r="45" fill="#221c1c" stroke="#6c5349" stroke-width="4"/>
-            <circle cx="50" cy="50" r="10" fill="#0d0a0a" stroke="#4a3933" stroke-width="2"/>
-            <g id="cylinderChambers"></g>
-          </svg>
-          <div class="ammo-meta">
-            <strong id="ammoLoadedLabel">Tambor: 6 / 6</strong>
-            <span>Reserva: <strong id="ammoReserveLabel" style="color:var(--gold-bright);">24</strong> balas</span>
+      <!-- SISTEMA DE MUNIÇÃO MULTI-ARMA (PISTOLA / RIFLE FUZIL / CARABINA / ESPINGARDA) -->
+      <div class="revolver-box" style="flex-direction:column; align-items:stretch; gap:9px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid var(--border-subtle); padding-bottom:7px;">
+          <div style="display:flex; gap:4px; flex-wrap:wrap;" id="gunModeTabs">
+            <button type="button" class="btn-crimson" data-gun-mode="revolver" style="padding:4px 9px; font-size:0.73rem;">🔫 Pistola (6)</button>
+            <button type="button" class="btn-surface" data-gun-mode="rifle" style="padding:4px 9px; font-size:0.73rem;">🎯 Rifle/Fuzil (5)</button>
+            <button type="button" class="btn-surface" data-gun-mode="carabina" style="padding:4px 9px; font-size:0.73rem;">🏇 Carabina (7)</button>
+            <button type="button" class="btn-surface" data-gun-mode="espingarda" style="padding:4px 9px; font-size:0.73rem;">💥 Espingarda (2)</button>
           </div>
+          <span id="gunReloadCostTag" style="font-size:0.7rem; color:var(--text-muted); white-space:nowrap;">Recarga: 2 ações</span>
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn-crimson" id="btnShootBullet" style="padding:5px 10px; font-size:0.76rem;">💥 Atirar</button>
-            <button type="button" class="btn-surface" id="btnReloadCylinder" style="padding:5px 9px; font-size:0.76rem;">🔄 Recarregar</button>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="cylinder-wrap">
+            <!-- Visual Tambor (Pistola) -->
+            <svg id="cylinderSvg" class="cylinder-svg" viewBox="0 0 100 100" title="Clique para disparar!">
+              <circle cx="50" cy="50" r="45" fill="#221c1c" stroke="#6c5349" stroke-width="4"/>
+              <circle cx="50" cy="50" r="10" fill="#0d0a0a" stroke="#4a3933" stroke-width="2"/>
+              <g id="cylinderChambers"></g>
+            </svg>
+            <!-- Visual Cartuchos Longos (Rifle / Carabina / Espingarda) -->
+            <svg id="rifleMagSvg" viewBox="0 0 132 54" style="width:94px; height:52px; cursor:pointer; display:none;" title="Clique para disparar o Rifle/Espingarda!">
+              <rect x="2" y="4" width="128" height="46" rx="6" fill="#181313" stroke="#5c453c" stroke-width="2.2"/>
+              <g id="rifleCartridgesGroup"></g>
+            </svg>
+            <div class="ammo-meta">
+              <strong id="ammoLoadedLabel">Tambor: 6 / 6</strong>
+              <span>Reserva: <strong id="ammoReserveLabel" style="color:var(--gold-bright);">24</strong> balas</span>
+              <span id="gunDamageHint" style="font-size:0.71rem; color:var(--crimson-bright); font-weight:700;">Dano: 1 CV</span>
+            </div>
           </div>
-          <div style="display:flex; gap:4px; justify-content:flex-end; align-items:center; font-size:0.73rem; color:var(--text-muted);">
-            <span>Reserva:</span>
-            <button type="button" class="btn-surface" id="btnAmmoResMinus" style="padding:2px 7px;">-</button>
-            <button type="button" class="btn-surface" id="btnAmmoResPlus" style="padding:2px 7px;">+</button>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-crimson" id="btnShootBullet" style="padding:5px 9px; font-size:0.75rem;" title="Gasta 1 bala e já rola o Teste de Violência da arma!">💥 Atirar</button>
+              <button type="button" class="btn-surface" id="btnReloadCylinder" style="padding:5px 8px; font-size:0.75rem;">🔄 Recarregar</button>
+            </div>
+            <div style="display:flex; gap:4px; justify-content:flex-end; align-items:center; font-size:0.72rem; color:var(--text-muted);">
+              <span>Reserva:</span>
+              <button type="button" class="btn-surface" id="btnAmmoResMinus" style="padding:2px 7px;">-</button>
+              <button type="button" class="btn-surface" id="btnAmmoResPlus" style="padding:2px 7px;">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1455,9 +1479,14 @@
         <button type="button" class="subtab-btn" data-subtab="subEquip">Equipamentos</button>
         <button type="button" class="subtab-btn" data-subtab="subMount">Montaria</button>
         <button type="button" class="subtab-btn" data-subtab="subPdf">PDF Oficial</button>
-        <button type="button" class="btn-crimson" id="btnOpenSkillsCatalog" style="margin-left:auto; padding:5px 11px; font-size:0.78rem;" title="Abrir catálogo das 30 Habilidades do livro">
-          + Habilidades (30)
-        </button>
+        <div style="margin-left:auto; display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn-gold" id="btnOpenHomebrewModal" style="padding:5px 10px; font-size:0.77rem;" title="Criar Habilidade, Arma ou Item Homebrew personalizado">
+            ⚗️ + Homebrew
+          </button>
+          <button type="button" class="btn-crimson" id="btnOpenSkillsCatalog" style="padding:5px 11px; font-size:0.78rem;" title="Abrir catálogo das 30 Habilidades do livro">
+            + Habilidades (30)
+          </button>
+        </div>
       </div>
 
       <!-- SUB-ABA 1: HABILIDADES EQUIPADAS -->
@@ -1483,7 +1512,10 @@
       <div id="subEquip" class="subpane">
         <div class="ribbon-bar" style="margin-top:0;">
           <div class="ribbon-title">Armas</div>
-          <span class="badge-counter" id="totalSpaceBadge">Espaço Ocupado: 0</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-gold" id="btnOpenHomebrewEquip" style="padding:3px 9px; font-size:0.74rem;">⚗️ Criar Arma / Item Homebrew</button>
+            <span class="badge-counter" id="totalSpaceBadge">Espaço Ocupado: 0</span>
+          </div>
         </div>
 
         <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -1898,6 +1930,167 @@
   </div>
 </div>
 
+<!-- ===================== MODAL 4: FORJA HOMEBREW (HABILIDADES, ARMAS & ITENS PERSONALIZADOS) ===================== -->
+<div class="modal-backdrop" id="modalHomebrew">
+  <div class="modal-window" style="max-width:620px;">
+    <div class="modal-head">
+      <h3>⚗️ Forja Homebrew — Criar Habilidades, Armas &amp; Itens</h3>
+      <button type="button" class="btn-ghost" data-close-modal="modalHomebrew">✕ Fechar</button>
+    </div>
+    <div class="modal-body">
+      <div class="subtabs-strip" style="margin-bottom:14px;">
+        <button type="button" class="subtab-btn active" data-hb-tab="hbPaneSkill">✨ Habilidade Homebrew</button>
+        <button type="button" class="subtab-btn" data-hb-tab="hbPaneWeapon">🔫 Arma Homebrew</button>
+        <button type="button" class="subtab-btn" data-hb-tab="hbPaneItem">🎒 Item / Munição Homebrew</button>
+      </div>
+
+      <!-- ABA HOMEBREW 1: HABILIDADE -->
+      <div id="hbPaneSkill" class="hb-pane">
+        <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Nome da Habilidade Homebrew</label>
+            <input type="text" id="hb_sk_nome" placeholder="Ex.: O Espetáculo das Quatro Faces / Bala Fantasma" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Categoria / Tag</label>
+            <select id="hb_sk_cat">
+              <option value="Homebrew">⚗️ Homebrew</option>
+              <option value="Combate">⚔️ Combate (Homebrew)</option>
+              <option value="Profissão">🛠️ Profissão (Homebrew)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Descrição &amp; Efeito Mecânico (vai para a ficha e PDF)</label>
+          <textarea id="hb_sk_desc" rows="4" placeholder="Ex.: Uma vez por combate, ao realizar um truque com cartas ou disparo surpresa, recebe +1 no Teste e causa +2 CV de dano adicional."></textarea>
+        </div>
+        <input type="hidden" id="hb_sk_edit_id" value="" />
+        <button type="button" class="btn-crimson" id="btnSaveHbSkill" style="width:100%; justify-content:center; padding:10px;">
+          ⚗️ Salvar &amp; Equipar Habilidade Homebrew
+        </button>
+      </div>
+
+      <!-- ABA HOMEBREW 2: ARMA -->
+      <div id="hbPaneWeapon" class="hb-pane" style="display:none;">
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Nome da Arma Personalizada</label>
+            <input type="text" id="hb_wp_nome" placeholder="Ex.: Winchester Dourada / Bacamarte Infernal" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Tipo de Disparo / Munição</label>
+            <select id="hb_wp_mode">
+              <option value="revolver">🔫 Pistola / Revólver</option>
+              <option value="rifle">🎯 Rifle / Fuzil</option>
+              <option value="carabina">🏇 Carabina de Repetição</option>
+              <option value="espingarda">💥 Espingarda / Escopeta</option>
+              <option value="melee">🗡️ Corpo a Corpo / Sem Munição</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Espaço no Inventário</label>
+            <input type="text" id="hb_wp_esp" value="2" placeholder="Ex.: 1, 2, 3, 1/2" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Dano Causado</label>
+            <input type="text" id="hb_wp_dano" value="3" placeholder="Ex.: 2, 3, 1/2, 2+Fogo" />
+          </div>
+        </div>
+        <label style="font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; cursor:pointer;">
+          <input type="checkbox" id="hb_wp_add_ammo" checked style="accent-color:var(--crimson);" />
+          Já adicionar 1 caixa de munição compatível no inventário
+        </label>
+        <button type="button" class="btn-crimson" id="btnSaveHbWeapon" style="width:100%; justify-content:center; padding:10px;">
+          🔫 Criar &amp; Equipar Arma Homebrew
+        </button>
+      </div>
+
+      <!-- ABA HOMEBREW 3: ITEM / MUNIÇÃO -->
+      <div id="hbPaneItem" class="hb-pane" style="display:none;">
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Nome do Item ou Munição (dica: use "(X balas)" p/ sincronizar com o tiro!)</label>
+          <input type="text" id="hb_it_nome" placeholder="Ex.: Munição de Fuzil Incendiária (6 balas) / Elixir de Gaia" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Espaço por Unidade</label>
+            <input type="text" id="hb_it_esp" value="1" placeholder="Ex.: 0, 1/2, 1, 2" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Quantidade de Linhas (1–5)</label>
+            <input type="number" id="hb_it_qtd" min="1" max="5" value="1" />
+          </div>
+        </div>
+        <button type="button" class="btn-crimson" id="btnSaveHbItem" style="width:100%; justify-content:center; padding:10px;">
+          🎒 Criar &amp; Guardar no Inventário
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 5: SISTEMA DE REGISTRO & CONTAS (JOGADORES E MESTRE) ===================== -->
+<div class="modal-backdrop" id="modalAccount">
+  <div class="modal-window" style="max-width:580px;">
+    <div class="modal-head">
+      <h3>👤 Conta &amp; Cofre de Fichas Salvas</h3>
+      <button type="button" class="btn-ghost" data-close-modal="modalAccount">✕ Fechar</button>
+    </div>
+    <div class="modal-body">
+      <!-- ÁREA DESLOGADO: LOGIN / REGISTRO -->
+      <div id="acctAuthBox">
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0; line-height:1.45;">
+          Crie sua conta ou entre para que suas fichas, munições e homebrews fiquem <strong>salvos automaticamente</strong> sempre que fechar e abrir o site!
+        </p>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Usuário</label>
+            <input type="text" id="acctUsernameInput" placeholder="Ex.: pedro / colt" autocomplete="username" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Senha</label>
+            <input type="password" id="acctPasswordInput" placeholder="Sua senha..." autocomplete="current-password" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <label style="font-size:0.79rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="acctIsGmCheck" style="accent-color:var(--crimson);" />
+            Conta de <strong>Mestre (Juiz)</strong>
+          </label>
+          <input type="password" id="acctGmCodeForReg" placeholder="Senha do Mestre (juiz1897) p/ criar conta Juiz" style="display:none; max-width:280px; font-size:0.78rem; padding:5px 8px;" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button type="button" class="btn-crimson" id="btnAcctLogin" style="justify-content:center; padding:10px;">🔑 Entrar na Conta</button>
+          <button type="button" class="btn-gold" id="btnAcctRegister" style="justify-content:center; padding:10px;">📝 Registrar Nova Conta</button>
+        </div>
+        <div id="acctAuthMsg" class="status-msg"></div>
+      </div>
+
+      <!-- ÁREA LOGADO: PERFIL & LISTA DE FICHAS SALVAS -->
+      <div id="acctProfileBox" style="display:none;">
+        <div style="background:var(--bg-card); border:1px solid var(--border-strong); border-radius:8px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <strong id="acctWelcomeTitle" style="font-family:var(--font-display); font-size:1.05rem; letter-spacing:0.6px; text-transform:uppercase;">Usuário</strong>
+            <span id="acctRoleTag" style="display:block; font-size:0.74rem; color:var(--gold-bright);">Auto-Save Ativo • Suas alterações nunca somem</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-gold" id="btnNewCharSlot" style="padding:5px 10px; font-size:0.77rem;">+ Nova Ficha</button>
+            <button type="button" class="btn-surface" id="btnAcctLogout" style="padding:5px 10px; font-size:0.77rem;">Sair</button>
+          </div>
+        </div>
+
+        <div class="ribbon-bar" style="margin-top:0;">
+          <div class="ribbon-title">Minhas Fichas Salvas</div>
+          <span class="badge-counter ok">Salvo Automaticamente</span>
+        </div>
+        <div id="acctSavedCharsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- PILHA DE TOASTS DE DADOS & CARTAS -->
 <div class="dice-toast-stack" id="diceToastStack"></div>
 <script>
@@ -2174,16 +2367,29 @@ const ENEMY_PRESETS = {
 };
 
 const CATALOG_WEAPONS = [
-  { nome: 'Revólver', espaco: '1', dano: '1' },
-  { nome: 'Espingarda', espaco: '2', dano: '1/2' },
-  { nome: 'Escopeta de Cano Serrado', espaco: '2', dano: '1/2' },
-  { nome: 'Fuzil', espaco: '3', dano: '3' },
+  { nome: 'Revólver (6 balas)', espaco: '1', dano: '1' },
+  { nome: 'Fuzil / Rifle (5 balas)', espaco: '3', dano: '3' },
+  { nome: 'Carabina de Repetição (7 balas)', espaco: '2', dano: '2' },
+  { nome: 'Espingarda (2 balas)', espaco: '2', dano: '1/2' },
+  { nome: 'Espingarda de Cano Serrado (2 balas)', espaco: '2', dano: '3' },
+  { nome: 'Garrucha (1 bala)', espaco: '1', dano: '2' },
+  { nome: 'Magnum .357 Cano Alongado (6 balas)', espaco: '1', dano: '3' },
+  { nome: 'Pistola Automática (11 balas)', espaco: '1', dano: '2' },
+  { nome: 'Mauser C69 (15 balas)', espaco: '1', dano: '2' },
+  { nome: 'Derringer Escondida (2 balas)', espaco: '1', dano: '2' },
   { nome: 'Arco e Flecha', espaco: '1', dano: '1' },
   { nome: 'Machadinha', espaco: '1', dano: '1' },
   { nome: 'Faca de Caça', espaco: '1', dano: '1' },
   { nome: 'Faca de Pedra / Lâmina Oculta', espaco: '1', dano: '1' },
-  { nome: 'Chicote / Laço', espaco: '1', dano: '1' }
+  { nome: 'Sabre (Espada)', espaco: '2', dano: '2' }
 ];
+
+const GUN_MODES = {
+  revolver:   { label: 'Tambor Pistola', max: 6, reloadText: 'Recarga: 2 ações', dmgText: 'Dano: 1 CV (Revólver)', isCylinder: true, rollName: 'Tiro de Revólver' },
+  rifle:      { label: 'Pente Rifle/Fuzil', max: 5, reloadText: 'Recarga: 2 ações', dmgText: 'Dano: 3 CV (Fuzil)', isCylinder: false, shellColor: '#d6983a', rollName: 'Tiro de Fuzil / Rifle' },
+  carabina:   { label: 'Pente Carabina', max: 7, reloadText: 'Recarga: 2 ações', dmgText: 'Dano: 2 CV (Carabina)', isCylinder: false, shellColor: '#e0a94f', rollName: 'Tiro de Carabina' },
+  espingarda: { label: 'Cano Duplo', max: 2, reloadText: 'Recarga: 1 ação', dmgText: 'Dano: 1/2 ou 3 CV (Perto)', isCylinder: false, shellColor: '#c93825', rollName: 'Tiro de Espingarda' }
+};
 
 const CATALOG_ITEMS = [
   { nome: 'Coldre de Revólver', espaco: '0' },
@@ -2245,10 +2451,15 @@ const state = {
   hpMax: 6,
   dorChar: 0,
   vidaCharChecked: 0,
+  activeGunMode: 'revolver',
+  gunLoaded: { revolver: 6, rifle: 5, carabina: 7, espingarda: 2 },
   ammoLoaded: 6,
   ammoMax: 6,
-  ammoReserve: 24,
+  ammoReserve: 0,
   cylinderAngle: 0,
+  homebrewSkills: [],
+  homebrewWeapons: [],
+  homebrewItems: [],
   antecedentes: { atencao: 0, roubo: 0, medicina: 0, suor: 0, montaria: 0, tradicao: 0, negocios: 0, violencia: 0 },
   selectedSkills: {},
   customExtraSkillLines: '',
@@ -2320,12 +2531,18 @@ function initUI() {
     applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
   });
 
-  // Carregar dados salvos do Mestre (Bando e Inimigos)
+  // Carregar dados salvos do Mestre (Bando e Inimigos) e Homebrews salvos
   try {
     const savedParty = localStorage.getItem('sacramento_gm_party_v3');
     if (savedParty) state.partyRoster = JSON.parse(savedParty) || {};
     const savedEnemies = localStorage.getItem('sacramento_gm_enemies_v3');
     if (savedEnemies) state.enemiesRoster = JSON.parse(savedEnemies) || [];
+    const savedHbSk = localStorage.getItem('sacramento_hb_skills_v3');
+    if (savedHbSk) state.homebrewSkills = JSON.parse(savedHbSk) || [];
+    const savedHbWp = localStorage.getItem('sacramento_hb_weapons_v3');
+    if (savedHbWp) state.homebrewWeapons = JSON.parse(savedHbWp) || [];
+    const savedHbIt = localStorage.getItem('sacramento_hb_items_v3');
+    if (savedHbIt) state.homebrewItems = JSON.parse(savedHbIt) || [];
   } catch (_) {}
 
   // Navegação Principal (Ficha vs Painel do Mestre)
@@ -2359,6 +2576,12 @@ function initUI() {
 
   document.getElementById('btnOpenAiDrawer').addEventListener('click', () => openModal('modalAiFiller'));
   document.getElementById('btnOpenAiDrawer2').addEventListener('click', () => openModal('modalAiFiller'));
+  document.getElementById('btnQuickValentino').addEventListener('click', () => {
+    document.getElementById('charPrompt').value = EXAMPLES.valentino;
+    handleLocalParse();
+  });
+  document.getElementById('btnOpenHomebrewModal').addEventListener('click', () => openHomebrewModal('hbPaneSkill'));
+  document.getElementById('btnOpenHomebrewEquip').addEventListener('click', () => openHomebrewModal('hbPaneWeapon'));
   document.getElementById('btnOpenSkillsCatalog').addEventListener('click', () => {
     renderSkillsCatalogModal();
     openModal('modalSkillsCatalog');
@@ -2436,18 +2659,28 @@ function initUI() {
   document.getElementById('btnPainMinus').addEventListener('click', () => adjustPain(-1));
   document.getElementById('btnPainPlus').addEventListener('click', () => adjustPain(1));
 
-  // Tambor de 6 Tiros & Munição
+  // Sistema Multi-Arma (Pistola, Rifle/Fuzil, Carabina, Espingarda) sincronizado c/ Inventário
+  document.querySelectorAll('[data-gun-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setGunMode(btn.dataset.gunMode));
+  });
   document.getElementById('cylinderSvg').addEventListener('click', shootRevolverBullet);
+  document.getElementById('rifleMagSvg').addEventListener('click', shootRevolverBullet);
   document.getElementById('btnShootBullet').addEventListener('click', shootRevolverBullet);
   document.getElementById('btnReloadCylinder').addEventListener('click', reloadRevolverCylinder);
   document.getElementById('btnAmmoResMinus').addEventListener('click', () => {
-    state.ammoReserve = Math.max(0, state.ammoReserve - 1);
-    renderCylinderUI();
-    broadcastSheetToGM();
+    if (consumeOneBulletFromInventory(state.activeGunMode)) {
+      const maxCap = GUN_MODES[state.activeGunMode].max;
+      const invNow = countInventoryBulletsForMode(state.activeGunMode);
+      state.gunLoaded[state.activeGunMode] = Math.min(state.gunLoaded[state.activeGunMode], maxCap, invNow);
+      renderCylinderUI();
+      updateSpaceBadge();
+      broadcastSheetToGM();
+    }
   });
   document.getElementById('btnAmmoResPlus').addEventListener('click', () => {
-    state.ammoReserve++;
+    addBulletsToInventory(state.activeGunMode, 1);
     renderCylinderUI();
+    updateSpaceBadge();
     broadcastSheetToGM();
   });
 
@@ -2498,31 +2731,25 @@ function initUI() {
     iBody.appendChild(tr);
   }
 
-  // Popular selects de Armas e Itens
+  // Popular selects de Armas e Itens (Oficiais + Homebrews)
+  refreshEquipCatalogDropdowns();
+  initHomebrewHandlers();
+
   const wSel = document.getElementById('weaponCatalogSelect');
-  CATALOG_WEAPONS.forEach((w, idx) => {
-    const opt = document.createElement('option');
-    opt.value = idx;
-    opt.textContent = `${w.nome} (Esp. ${w.espaco} | Dano ${w.dano})`;
-    wSel.appendChild(opt);
-  });
   const iSel = document.getElementById('itemCatalogSelect');
-  CATALOG_ITEMS.forEach((it, idx) => {
-    const opt = document.createElement('option');
-    opt.value = idx;
-    opt.textContent = `${it.nome} (Esp. ${it.espaco})`;
-    iSel.appendChild(opt);
-  });
 
   document.getElementById('btnAddWeapon').addEventListener('click', () => {
     if (wSel.value === '') return;
-    const w = CATALOG_WEAPONS[parseInt(wSel.value, 10)];
+    const allW = [...CATALOG_WEAPONS, ...state.homebrewWeapons];
+    const w = allW[parseInt(wSel.value, 10)];
+    if (!w) return;
     for (let i = 0; i < 4; i++) {
       const inp = document.getElementById(`w_nome_${i}`);
       if (!inp.value.trim()) {
         inp.value = w.nome;
         document.getElementById(`w_esp_${i}`).value = w.espaco;
         document.getElementById(`w_dano_${i}`).value = w.dano;
+        autoDetectGunModeFromWeapons();
         updateSpaceBadge();
         broadcastSheetToGM();
         return;
@@ -2532,12 +2759,16 @@ function initUI() {
 
   document.getElementById('btnAddItem').addEventListener('click', () => {
     if (iSel.value === '') return;
-    const it = CATALOG_ITEMS[parseInt(iSel.value, 10)];
+    const allI = [...CATALOG_ITEMS, ...state.homebrewItems];
+    const it = allI[parseInt(iSel.value, 10)];
+    if (!it) return;
     for (let i = 0; i < 10; i++) {
       const inp = document.getElementById(`i_nome_${i}`);
       if (!inp.value.trim()) {
         inp.value = it.nome;
         document.getElementById(`i_esp_${i}`).value = it.espaco;
+        syncAllGunsWithInventory(true);
+        renderCylinderUI();
         updateSpaceBadge();
         broadcastSheetToGM();
         return;
@@ -2591,7 +2822,12 @@ function initUI() {
     document.getElementById(id).addEventListener('input', () => broadcastSheetToGM());
   });
   wBody.addEventListener('input', () => { updateSpaceBadge(); broadcastSheetToGM(); });
-  iBody.addEventListener('input', () => { updateSpaceBadge(); broadcastSheetToGM(); });
+  iBody.addEventListener('input', () => {
+    syncAllGunsWithInventory(false);
+    renderCylinderUI();
+    updateSpaceBadge();
+    broadcastSheetToGM();
+  });
 
   // Botões do Modal de IA / PDF
   document.querySelectorAll('[data-example]').forEach(btn => {
@@ -2616,13 +2852,16 @@ function initUI() {
   document.getElementById('btnDownloadPdfInner').addEventListener('click', downloadFilledPdf);
   document.getElementById('btnRefreshPreviewInner').addEventListener('click', refreshPdfPreview);
 
-  // Inicializar Painel do Mestre & PeerJS
+  // Inicializar Painel do Mestre, Sistema de Contas & PeerJS
   initGmDashboard();
+  initAccountSystem();
   initOnlineSyncHandlers();
 
   renderAntecedentesList();
+  restoreSavedSessionOnStartup();
+  syncAllGunsWithInventory(false);
   renderCylinderUI();
-  onLevelOrStatsChanged(true);
+  onLevelOrStatsChanged(false);
 }
 
 // ============================================================================
@@ -2674,50 +2913,264 @@ function renderVitalBars() {
   }
 }
 
-function renderCylinderUI() {
-  const g = document.getElementById('cylinderChambers');
-  let html = '';
-  for (let i = 0; i < 6; i++) {
-    const angleRad = ((i * 60 - 90) * Math.PI) / 180;
-    const cx = (50 + 26 * Math.cos(angleRad)).toFixed(1);
-    const cy = (50 + 26 * Math.sin(angleRad)).toFixed(1);
-    const loaded = i < state.ammoLoaded;
-    if (loaded) {
-      html += `
-        <circle cx="${cx}" cy="${cy}" r="9.5" fill="#d6983a" stroke="#785118" stroke-width="1.5"/>
-        <circle cx="${cx}" cy="${cy}" r="4.2" fill="#f7dba7"/>
-      `;
-    } else {
-      html += `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#0d0a0a" stroke="#3c2e29" stroke-width="1.5"/>`;
+// ============================================================================
+// 5B. MUNIÇÃO MULTI-ARMA SINCRONIZADA COM O INVENTÁRIO (PISTOLA / RIFLE / ESPINGARDA)
+// ============================================================================
+function doesItemMatchGunMode(itemName, mode) {
+  const s = normalizeStr(itemName);
+  if (!s) return false;
+  const isAmmoLike = /municao|bala|cartucho|cinturao|bandoleira|flecha/.test(s);
+  if (!isAmmoLike) return false;
+
+  const isRifle = /fuzil|rifle|carabina/.test(s);
+  const isShotgun = /espingarda|escopeta|cartucho/.test(s);
+  const isRevolver = /revolver|pistola|cinturao/.test(s);
+
+  if (mode === 'rifle' || mode === 'carabina') {
+    return isRifle || (!isShotgun && !isRevolver && /bandoleira|municao|bala/.test(s));
+  }
+  if (mode === 'espingarda') {
+    return isShotgun || (!isRifle && !isRevolver && /bandoleira/.test(s));
+  }
+  return isRevolver || (!isRifle && !isShotgun && /municao|bala/.test(s));
+}
+
+function parseBulletsInItemText(itemName, mode) {
+  const m = String(itemName || '').match(/(\d+)\s*(?:balas?|cartuchos?|tiros?|flechas?)/i);
+  if (m) return parseInt(m[1], 10);
+  if (/cinturao/i.test(normalizeStr(itemName))) return 36;
+  if (/bandoleira/i.test(normalizeStr(itemName))) return 12;
+  return mode === 'revolver' ? 12 : 6;
+}
+
+function formatUpdatedAmmoItemText(oldText, newCount) {
+  if (/(\d+)\s*(balas?|cartuchos?|tiros?|flechas?)/i.test(oldText)) {
+    return oldText.replace(/(\d+)\s*(balas?|cartuchos?|tiros?|flechas?)/i, `${newCount} $2`);
+  }
+  return `${oldText.trim()} (${newCount} balas)`;
+}
+
+function countInventoryBulletsForMode(mode) {
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    const val = document.getElementById(`i_nome_${i}`)?.value.trim() || '';
+    if (val && doesItemMatchGunMode(val, mode)) {
+      sum += parseBulletsInItemText(val, mode);
     }
   }
-  g.innerHTML = html;
-  document.getElementById('cylinderSvg').style.transform = `rotate(${state.cylinderAngle}deg)`;
-  document.getElementById('ammoLoadedLabel').textContent = `Tambor: ${state.ammoLoaded} / ${state.ammoMax}`;
-  document.getElementById('ammoReserveLabel').textContent = String(state.ammoReserve);
+  return sum;
+}
+
+function consumeOneBulletFromInventory(mode) {
+  // Prioriza consumir primeiro de caixas comuns antes de cinturão/bandoleira
+  const indices = [];
+  for (let i = 0; i < 10; i++) indices.push(i);
+  indices.sort((a, b) => {
+    const espA = document.getElementById(`i_esp_${a}`)?.value.trim() || '0';
+    const espB = document.getElementById(`i_esp_${b}`)?.value.trim() || '0';
+    return (espA === '0' ? 1 : 0) - (espB === '0' ? 1 : 0);
+  });
+
+  for (const idx of indices) {
+    const inp = document.getElementById(`i_nome_${idx}`);
+    const espInp = document.getElementById(`i_esp_${idx}`);
+    const txt = inp?.value.trim() || '';
+    if (!txt || !doesItemMatchGunMode(txt, mode)) continue;
+    const cur = parseBulletsInItemText(txt, mode);
+    if (cur <= 0) continue;
+    const next = cur - 1;
+    const isPermanentHolder = /cinturao|bandoleira/i.test(normalizeStr(txt)) || (espInp?.value.trim() === '0');
+    if (next <= 0 && !isPermanentHolder) {
+      inp.value = '';
+      if (espInp) espInp.value = '';
+    } else {
+      inp.value = formatUpdatedAmmoItemText(txt, next);
+    }
+    return true;
+  }
+  return false;
+}
+
+function addBulletsToInventory(mode, addCount = 1) {
+  for (let i = 0; i < 10; i++) {
+    const inp = document.getElementById(`i_nome_${i}`);
+    const txt = inp?.value.trim() || '';
+    if (txt && doesItemMatchGunMode(txt, mode)) {
+      const cur = parseBulletsInItemText(txt, mode);
+      inp.value = formatUpdatedAmmoItemText(txt, cur + addCount);
+      syncAllGunsWithInventory(false);
+      return true;
+    }
+  }
+  // Se não tiver nenhuma caixa dessa arma no inventário, cria uma linha nova!
+  const defaultBox = mode === 'espingarda'
+    ? { nome: `Munição de espingarda (caixa com ${Math.max(6, addCount)} balas)`, esp: '1' }
+    : (mode === 'rifle' || mode === 'carabina'
+        ? { nome: `Munição de fuzil (caixa com ${Math.max(6, addCount)} balas)`, esp: '1' }
+        : { nome: `Munição de revólver (caixa com ${Math.max(12, addCount)} balas)`, esp: '1' });
+
+  for (let i = 0; i < 10; i++) {
+    const inp = document.getElementById(`i_nome_${i}`);
+    if (inp && !inp.value.trim()) {
+      inp.value = defaultBox.nome;
+      document.getElementById(`i_esp_${i}`).value = defaultBox.esp;
+      syncAllGunsWithInventory(true);
+      return true;
+    }
+  }
+  return false;
+}
+
+function syncAllGunsWithInventory(refillIfZero = false) {
+  Object.keys(GUN_MODES).forEach(m => {
+    const invTotal = countInventoryBulletsForMode(m);
+    const maxCap = GUN_MODES[m].max;
+    if (refillIfZero && (state.gunLoaded[m] || 0) === 0 && invTotal > 0) {
+      state.gunLoaded[m] = Math.min(maxCap, invTotal);
+    } else {
+      state.gunLoaded[m] = Math.min(state.gunLoaded[m] ?? maxCap, maxCap, invTotal);
+    }
+  });
+  const curMode = state.activeGunMode;
+  state.ammoMax = GUN_MODES[curMode].max;
+  state.ammoLoaded = state.gunLoaded[curMode] || 0;
+  state.ammoReserve = countInventoryBulletsForMode(curMode);
+}
+
+function autoDetectGunModeFromWeapons() {
+  for (let i = 0; i < 4; i++) {
+    const w = normalizeStr(document.getElementById(`w_nome_${i}`)?.value || '');
+    if (!w) continue;
+    if (/carabina/.test(w)) { setGunMode('carabina'); return; }
+    if (/fuzil|rifle/.test(w)) { setGunMode('rifle'); return; }
+    if (/espingarda|escopeta/.test(w)) { setGunMode('espingarda'); return; }
+    if (/revolver|pistola|magnum|mauser|derringer|garrucha/.test(w)) { setGunMode('revolver'); return; }
+  }
+}
+
+function setGunMode(mode) {
+  if (!GUN_MODES[mode]) mode = 'revolver';
+  state.activeGunMode = mode;
+  document.querySelectorAll('[data-gun-mode]').forEach(btn => {
+    btn.className = btn.dataset.gunMode === mode ? 'btn-crimson' : 'btn-surface';
+  });
+  syncAllGunsWithInventory(true);
+  renderCylinderUI();
+  broadcastSheetToGM();
+}
+
+function renderCylinderUI() {
+  const mode = state.activeGunMode || 'revolver';
+  const cfg = GUN_MODES[mode] || GUN_MODES.revolver;
+  const invTotal = countInventoryBulletsForMode(mode);
+  const loaded = Math.min(state.gunLoaded[mode] ?? cfg.max, cfg.max, invTotal);
+  state.gunLoaded[mode] = loaded;
+  state.ammoLoaded = loaded;
+  state.ammoMax = cfg.max;
+  state.ammoReserve = invTotal;
+
+  const cylSvg = document.getElementById('cylinderSvg');
+  const rifleSvg = document.getElementById('rifleMagSvg');
+
+  if (cfg.isCylinder) {
+    cylSvg.style.display = 'block';
+    rifleSvg.style.display = 'none';
+    const g = document.getElementById('cylinderChambers');
+    let html = '';
+    for (let i = 0; i < 6; i++) {
+      const angleRad = ((i * 60 - 90) * Math.PI) / 180;
+      const cx = (50 + 26 * Math.cos(angleRad)).toFixed(1);
+      const cy = (50 + 26 * Math.sin(angleRad)).toFixed(1);
+      if (i < loaded) {
+        html += `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#d6983a" stroke="#785118" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="4.2" fill="#f7dba7"/>`;
+      } else {
+        html += `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#0d0a0a" stroke="#3c2e29" stroke-width="1.5"/>`;
+      }
+    }
+    g.innerHTML = html;
+    cylSvg.style.transform = `rotate(${state.cylinderAngle}deg)`;
+  } else {
+    cylSvg.style.display = 'none';
+    rifleSvg.style.display = 'block';
+    const rg = document.getElementById('rifleCartridgesGroup');
+    const count = cfg.max;
+    const slotW = 116 / count;
+    let rHtml = '';
+    for (let i = 0; i < count; i++) {
+      const x = (10 + i * slotW).toFixed(1);
+      const w = Math.min(20, slotW - 4).toFixed(1);
+      const isLoaded = i < loaded;
+      if (mode === 'espingarda') {
+        rHtml += `
+          <rect x="${x}" y="11" width="${w}" height="24" rx="2" fill="${isLoaded ? '#c93825' : '#110d0d'}" stroke="#4a352f" stroke-width="1.2"/>
+          <rect x="${x}" y="35" width="${w}" height="9" rx="1" fill="${isLoaded ? '#d6983a' : '#1a1414'}"/>
+        `;
+      } else {
+        const mid = (parseFloat(x) + parseFloat(w) / 2).toFixed(1);
+        const right = (parseFloat(x) + parseFloat(w)).toFixed(1);
+        rHtml += isLoaded
+          ? `<polygon points="${mid},8 ${right},18 ${x},18" fill="#c97d38"/><rect x="${x}" y="18" width="${w}" height="26" rx="1.5" fill="#d6983a" stroke="#785118" stroke-width="1"/>`
+          : `<rect x="${x}" y="14" width="${w}" height="30" rx="1.5" fill="#0f0b0b" stroke="#362824" stroke-width="1"/>`;
+      }
+    }
+    rg.innerHTML = rHtml;
+  }
+
+  document.getElementById('gunReloadCostTag').textContent = cfg.reloadText;
+  document.getElementById('gunDamageHint').textContent = cfg.dmgText;
+  document.getElementById('ammoLoadedLabel').textContent = `${cfg.label}: ${loaded} / ${cfg.max}`;
+  document.getElementById('ammoReserveLabel').textContent = `${invTotal} no inventário`;
 }
 
 function shootRevolverBullet() {
-  if (state.ammoLoaded <= 0) {
-    pushDiceToast('Tambor Vazio!', 'Clique em Recarregar para pôr balas', 'CLICK!', false);
+  const mode = state.activeGunMode || 'revolver';
+  const cfg = GUN_MODES[mode] || GUN_MODES.revolver;
+  const invTotal = countInventoryBulletsForMode(mode);
+
+  if (invTotal <= 0) {
+    pushDiceToast('Sem Munição no Inventário!', 'Adicione munição em Equipamentos ou clique no botão "+" ao lado.', '0 BALAS', false);
     return;
   }
-  state.ammoLoaded--;
-  state.cylinderAngle += 60;
+  if ((state.gunLoaded[mode] || 0) <= 0) {
+    pushDiceToast('Arma Descarregada!', `Use ${cfg.reloadText.toLowerCase()} e clique em 🔄 Recarregar (${invTotal} balas no inventário).`, 'CLICK!', false);
+    return;
+  }
+
+  // Diminui 1 bala da câmara E 1 bala direto do item no inventário!
+  if (!consumeOneBulletFromInventory(mode)) return;
+  state.gunLoaded[mode] = Math.max(0, (state.gunLoaded[mode] || 1) - 1);
+  if (cfg.isCylinder) state.cylinderAngle += 60;
+
   renderCylinderUI();
-  pushDiceToast('Disparo efetuado!', `Restam ${state.ammoLoaded}/${state.ammoMax} balas no tambor`, '💥', false);
+  updateSpaceBadge();
+
+  // Rola o ataque automaticamente com os bônus de Sacramento!
+  let viol = state.antecedentes.violencia || 0;
+  let note = `${state.gunLoaded[mode]}/${cfg.max} na arma (${countInventoryBulletsForMode(mode)} inv.)`;
+  if (mode === 'revolver' && state.selectedSkills['dedo_quente']) {
+    viol += 1; note += ' • +1 Dedo Quente';
+  } else if ((mode === 'rifle' || mode === 'carabina') && state.selectedSkills['zoi_de_gaviao']) {
+    viol += 1; note += ' • +1 Zói de Gavião';
+  }
+  if (state.dorChar >= 6) {
+    viol -= 1; note += ' • -1 Dor 6';
+  }
+  rollSacramentoDice(`💥 ${cfg.rollName}`, viol, false, note);
   broadcastSheetToGM();
 }
 
 function reloadRevolverCylinder() {
-  const needed = state.ammoMax - state.ammoLoaded;
-  if (needed <= 0) return;
-  const take = state.ammoReserve > 0 ? Math.min(needed, state.ammoReserve) : needed;
-  if (state.ammoReserve > 0) state.ammoReserve -= take;
-  state.ammoLoaded += take;
-  state.cylinderAngle -= 360;
+  const mode = state.activeGunMode || 'revolver';
+  const cfg = GUN_MODES[mode] || GUN_MODES.revolver;
+  const invTotal = countInventoryBulletsForMode(mode);
+  if (invTotal <= 0) {
+    pushDiceToast('Sem Munição p/ Recarregar!', 'Seu inventário está com 0 balas para esta arma.', 'VAZIO', false);
+    return;
+  }
+  state.gunLoaded[mode] = Math.min(cfg.max, invTotal);
+  if (cfg.isCylinder) state.cylinderAngle -= 360;
   renderCylinderUI();
-  pushDiceToast('Tambor Recarregado', `${state.ammoLoaded}/${state.ammoMax} prontas (${state.ammoReserve} na reserva)`, '🔄', true);
+  pushDiceToast(`${cfg.label} Recarregado!`, `${state.gunLoaded[mode]}/${cfg.max} prontas (${cfg.reloadText}) • ${invTotal} no inventário`, '🔄', true);
   broadcastSheetToGM();
 }
 
@@ -2865,18 +3318,31 @@ function getTotalSelectedSkillsCount() {
   return Object.values(state.selectedSkills).reduce((a, b) => a + (b || 0), 0);
 }
 
+function getAllAvailableSkills() {
+  const hbConverted = (state.homebrewSkills || []).map(hb => ({
+    id: hb.id,
+    nome: hb.nome,
+    categoria: hb.categoria || 'Homebrew',
+    isHomebrew: true,
+    fullDesc: hb.desc,
+    sheetText: () => `${hb.nome} [Homebrew]: ${hb.desc}`
+  }));
+  return [...BOOK_SKILLS, ...hbConverted];
+}
+
 function renderEquippedSkillsCards() {
   const list = document.getElementById('equippedSkillsList');
   const lvl = state.nivel;
   const fis = parseInt(document.getElementById('f_fisico').value, 10) || 0;
   const q = normalizeStr(state.equippedFilter);
 
-  const selectedObjs = BOOK_SKILLS.filter(sk => (state.selectedSkills[sk.id] || 0) > 0);
+  const allSkills = getAllAvailableSkills();
+  const selectedObjs = allSkills.filter(sk => (state.selectedSkills[sk.id] || 0) > 0);
   if (selectedObjs.length === 0) {
     list.innerHTML = `
       <div style="text-align:center; padding:26px 14px; border:1px dashed var(--border-strong); border-radius:8px; color:var(--text-muted); font-size:0.84rem;">
         Nenhuma habilidade equipada ainda.<br/>
-        Clique em <strong>+ Habilidades (30)</strong> acima ou use <strong>✨ Preencher por Texto / IA</strong>!
+        Clique em <strong>+ Habilidades (30)</strong>, crie uma em <strong>⚗️ + Homebrew</strong> ou use <strong>✨ Preencher por Texto / IA</strong>!
       </div>
     `;
     return;
@@ -2892,19 +3358,24 @@ function renderEquippedSkillsCards() {
     card.className = 'eq-skill-card';
     card.innerHTML = `
       <div class="eq-skill-header">
-        <span class="eq-skill-title">${escapeHtml(sk.nome)}${stacks > 1 ? ` (x${stacks})` : ''}</span>
-        <span class="badge-counter">${sk.categoria}</span>
+        <span class="eq-skill-title">${sk.isHomebrew ? '⚗️ ' : ''}${escapeHtml(sk.nome)}${stacks > 1 ? ` (x${stacks})` : ''}</span>
+        <span class="badge-counter ${sk.isHomebrew ? 'warn' : ''}">${escapeHtml(sk.categoria)}</span>
       </div>
       <div class="eq-skill-body">
         <div style="margin-bottom:5px;">${highlightNumbersHtml(sk.fullDesc)}</div>
-        <div style="font-size:0.78rem; padding:5px 8px; background:rgba(223,70,50,0.1); border-left:3px solid var(--crimson-bright); border-radius:3px;">
-          <strong>Efeito Atual (Nv.${lvl}):</strong> ${highlightNumbersHtml(activeLine)}
-        </div>
+        ${!sk.isHomebrew ? `
+          <div style="font-size:0.78rem; padding:5px 8px; background:rgba(223,70,50,0.1); border-left:3px solid var(--crimson-bright); border-radius:3px;">
+            <strong>Efeito Atual (Nv.${lvl}):</strong> ${highlightNumbersHtml(activeLine)}
+          </div>
+        ` : ''}
       </div>
       <div class="eq-skill-footer">
-        <div>
+        <div style="display:flex; gap:5px;">
           ${sk.stackable ? `
             <button type="button" class="btn-surface" data-eq-stack="${sk.id}" style="padding:3px 9px; font-size:0.74rem;">+ Acumular Parrudeza (+2 Vida)</button>
+          ` : ''}
+          ${sk.isHomebrew ? `
+            <button type="button" class="btn-surface" data-eq-edithb="${sk.id}" style="padding:3px 9px; font-size:0.74rem;">✏️ Editar</button>
           ` : ''}
         </div>
         <button type="button" class="btn-surface" data-eq-remove="${sk.id}" style="padding:3px 9px; font-size:0.74rem;">Remover</button>
@@ -2919,6 +3390,18 @@ function renderEquippedSkillsCards() {
       const id = stackBtn.dataset.eqStack;
       state.selectedSkills[id] = (state.selectedSkills[id] || 1) + 1;
       onLevelOrStatsChanged(true);
+      return;
+    }
+    const editHbBtn = e.target.closest('[data-eq-edithb]');
+    if (editHbBtn) {
+      const hb = state.homebrewSkills.find(h => h.id === editHbBtn.dataset.eqEdithb);
+      if (hb) {
+        document.getElementById('hb_sk_edit_id').value = hb.id;
+        document.getElementById('hb_sk_nome').value = hb.nome;
+        document.getElementById('hb_sk_cat').value = hb.categoria || 'Homebrew';
+        document.getElementById('hb_sk_desc').value = hb.desc;
+        openHomebrewModal('hbPaneSkill');
+      }
       return;
     }
     const remBtn = e.target.closest('[data-eq-remove]');
@@ -2938,11 +3421,11 @@ function renderSkillsCatalogModal() {
   const q = normalizeStr(state.skillSearch);
   grid.innerHTML = '';
 
-  BOOK_SKILLS.forEach(sk => {
+  getAllAvailableSkills().forEach(sk => {
     const stacks = state.selectedSkills[sk.id] || 0;
     const picked = stacks > 0;
-    if (state.skillFilter === 'Combate' && sk.categoria !== 'Combate') return;
-    if (state.skillFilter === 'Profissão' && sk.categoria !== 'Profissão') return;
+    if (state.skillFilter === 'Combate' && !sk.categoria.includes('Combate')) return;
+    if (state.skillFilter === 'Profissão' && !sk.categoria.includes('Profissão')) return;
     if (state.skillFilter === 'selected' && !picked) return;
     if (q && !normalizeStr(`${sk.nome} ${sk.categoria} ${sk.fullDesc}`).includes(q)) return;
 
@@ -2951,9 +3434,9 @@ function renderSkillsCatalogModal() {
     div.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
         <strong style="font-family:var(--font-display); font-size:0.95rem; letter-spacing:0.6px; text-transform:uppercase; color:${picked ? 'var(--crimson-bright)' : 'var(--text-main)'};">
-          ${picked ? '☑ ' : '☐ '}${escapeHtml(sk.nome)}${stacks > 1 ? ` (x${stacks})` : ''}
+          ${picked ? '☑ ' : '☐ '}${sk.isHomebrew ? '⚗️ ' : ''}${escapeHtml(sk.nome)}${stacks > 1 ? ` (x${stacks})` : ''}
         </strong>
-        <span class="badge-counter">${sk.categoria}</span>
+        <span class="badge-counter">${escapeHtml(sk.categoria)}</span>
       </div>
       <div style="font-size:0.79rem; color:var(--text-muted); line-height:1.4; margin-bottom:5px;">${highlightNumbersHtml(sk.fullDesc)}</div>
       <div style="font-size:0.75rem; color:var(--gold-bright); font-weight:700;">No Nv.${lvl}: ${escapeHtml(sk.sheetText(lvl, fis, Math.max(1, stacks)))}</div>
@@ -2973,7 +3456,7 @@ function syncSkillsTextareaFromSelection() {
   const lvl = state.nivel;
   const fis = parseInt(document.getElementById('f_fisico').value, 10) || 0;
   const lines = [];
-  BOOK_SKILLS.forEach(sk => {
+  getAllAvailableSkills().forEach(sk => {
     const stacks = state.selectedSkills[sk.id] || 0;
     if (stacks > 0) lines.push(sk.sheetText(lvl, fis, stacks));
   });
@@ -3182,8 +3665,10 @@ function collectSheetData() {
     const espaco = document.getElementById(`i_esp_${i}`).value.trim();
     if (nome || espaco) itens.push({ nome, espaco });
   }
+  syncAllGunsWithInventory(false);
   return {
     id: state.playerId,
+    ownerUser: state.currentUser || '',
     avatar: state.avatarDataUrl,
     nome: document.getElementById('f_nome').value.trim(),
     ocupacao: document.getElementById('f_ocupacao').value.trim(),
@@ -3191,9 +3676,12 @@ function collectSheetData() {
     redencao: state.redencao,
     hpCurrent: state.hpCurrent,
     hpMax: state.hpMax,
+    activeGunMode: state.activeGunMode,
+    gunLoaded: { ...state.gunLoaded },
     ammoLoaded: state.ammoLoaded,
     ammoMax: state.ammoMax,
     ammoReserve: state.ammoReserve,
+    homebrewSkills: [...state.homebrewSkills],
     atributos: {
       fisico: parseInt(document.getElementById('f_fisico').value, 10) || 0,
       velocidade: parseInt(document.getElementById('f_velocidade').value, 10) || 0,
@@ -3248,6 +3736,15 @@ function applySheetData(data) {
     state.antecedentes[key] = Math.max(0, Math.min(5, parseInt(ant[key], 10) || 0));
   });
 
+  if (Array.isArray(data.homebrewSkills)) {
+    data.homebrewSkills.forEach(hb => {
+      if (hb && hb.id && !state.homebrewSkills.some(x => x.id === hb.id)) {
+        state.homebrewSkills.push(hb);
+      }
+    });
+    localStorage.setItem('sacramento_hb_skills_v3', JSON.stringify(state.homebrewSkills));
+  }
+
   if (data.habilidadesSelecionadas && Object.keys(data.habilidadesSelecionadas).length > 0) {
     state.selectedSkills = { ...data.habilidadesSelecionadas };
   } else if (data.habilidades !== undefined) {
@@ -3267,19 +3764,18 @@ function applySheetData(data) {
     document.getElementById(`i_esp_${i}`).value  = it ? (it.espaco !== undefined ? String(it.espaco) : '') : '';
   }
 
-  // Calcular munição reserva a partir dos itens caso não venha explícita
-  if (data.ammoReserve !== undefined) {
-    state.ammoReserve = parseInt(data.ammoReserve, 10) || 0;
-  } else if (Array.isArray(data.itens)) {
-    let bullets = 0;
-    data.itens.forEach(it => {
-      const mB = String(it.nome || '').match(/(\d+)\s*balas/i);
-      if (mB) bullets += parseInt(mB[1], 10);
-      else if (/muni[cç][aã]o/i.test(it.nome || '')) bullets += 12;
+  if (data.activeGunMode && GUN_MODES[data.activeGunMode]) {
+    state.activeGunMode = data.activeGunMode;
+    document.querySelectorAll('[data-gun-mode]').forEach(btn => {
+      btn.className = btn.dataset.gunMode === state.activeGunMode ? 'btn-crimson' : 'btn-surface';
     });
-    if (bullets > 0) state.ammoReserve = bullets;
+  } else {
+    autoDetectGunModeFromWeapons();
   }
-  if (data.ammoLoaded !== undefined) state.ammoLoaded = parseInt(data.ammoLoaded, 10) || 0;
+  if (data.gunLoaded) {
+    state.gunLoaded = { ...state.gunLoaded, ...data.gunLoaded };
+  }
+  syncAllGunsWithInventory(true);
 
   if (data.montaria) {
     const m = data.montaria;
@@ -3984,14 +4480,32 @@ function renderGmPartyGrid() {
     else if (act === 'hp+1') pj.hpCurrent = Math.min((pj.hpMax ?? 6) + 10, (pj.hpCurrent ?? 6) + 1);
     else if (act === 'dor-1') pj.dorMarcada = Math.max(0, (pj.dorMarcada ?? 0) - 1);
     else if (act === 'dor+1') pj.dorMarcada = Math.min(6, (pj.dorMarcada ?? 0) + 1);
-    else if (act === 'shot') pj.ammoLoaded = Math.max(0, (pj.ammoLoaded ?? 6) - 1);
-    else if (act === 'reload') {
-      const need = (pj.ammoMax ?? 6) - (pj.ammoLoaded ?? 6);
-      if (need > 0) {
-        const take = (pj.ammoReserve ?? 0) > 0 ? Math.min(need, pj.ammoReserve) : need;
-        if ((pj.ammoReserve ?? 0) > 0) pj.ammoReserve -= take;
-        pj.ammoLoaded = (pj.ammoLoaded ?? 6) + take;
+    else if (act === 'shot') {
+      const m = pj.activeGunMode || 'revolver';
+      if ((pj.ammoLoaded ?? 0) > 0 && Array.isArray(pj.itens)) {
+        // Deduz 1 bala direto do inventário do PJ também!
+        for (let k = 0; k < pj.itens.length; k++) {
+          const it = pj.itens[k];
+          if (it && it.nome && doesItemMatchGunMode(it.nome, m)) {
+            const cur = parseBulletsInItemText(it.nome, m);
+            if (cur > 0) {
+              const next = cur - 1;
+              const isPerm = /cinturao|bandoleira/i.test(normalizeStr(it.nome)) || String(it.espaco || '').trim() === '0';
+              if (next <= 0 && !isPerm) pj.itens.splice(k, 1);
+              else it.nome = formatUpdatedAmmoItemText(it.nome, next);
+              break;
+            }
+          }
+        }
+        pj.ammoLoaded = Math.max(0, (pj.ammoLoaded ?? 1) - 1);
+        if (pj.gunLoaded) pj.gunLoaded[m] = pj.ammoLoaded;
+        pj.ammoReserve = Math.max(0, (pj.ammoReserve ?? 1) - 1);
       }
+    }
+    else if (act === 'reload') {
+      const maxCap = (GUN_MODES[pj.activeGunMode] || GUN_MODES.revolver).max;
+      pj.ammoLoaded = Math.min(maxCap, pj.ammoReserve ?? 0);
+      if (pj.gunLoaded && pj.activeGunMode) pj.gunLoaded[pj.activeGunMode] = pj.ammoLoaded;
     } else if (act === 'loadEditor') {
       applySheetData(pj);
       document.querySelector('[data-main-view="viewSheet"]').click();
@@ -4024,7 +4538,9 @@ function renderGmPartyGrid() {
           hpCurrent: pj.hpCurrent,
           dorMarcada: pj.dorMarcada,
           ammoLoaded: pj.ammoLoaded,
-          ammoReserve: pj.ammoReserve
+          ammoReserve: pj.ammoReserve,
+          gunLoaded: pj.gunLoaded,
+          itens: pj.itens
         }
       });
     }
@@ -4404,9 +4920,15 @@ function hostGmRoom() {
     conn.on('data', (msg) => {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'SHEET_SYNC' && msg.sheet) {
-        const sid = msg.sheet.id || conn.peer;
+        const sid = msg.sheet.ownerUser ? ('acct_' + normalizeStr(msg.sheet.ownerUser) + '_' + (msg.sheet.id || 'main')) : (msg.sheet.id || conn.peer);
         msg.sheet.id = sid;
         msg.sheet._peerId = conn.peer;
+        // Se o jogador logou em outro PC com ficha zerada, mas o Mestre já tem a ficha salva dele, restaura p/ ele!
+        const existing = state.partyRoster[sid];
+        if (existing && existing.nome && !msg.sheet.nome) {
+          conn.send({ type: 'RESTORE_ACCOUNT_SHEET', sheet: existing });
+          return;
+        }
         state.partyRoster[sid] = msg.sheet;
         persistGmState();
         renderGmPartyGrid();
@@ -4450,14 +4972,28 @@ function joinGmRoomAsPlayer(code) {
     });
 
     conn.on('data', (msg) => {
+      if (msg && msg.type === 'RESTORE_ACCOUNT_SHEET' && msg.sheet) {
+        applySheetData(msg.sheet);
+        pushDiceToast('Ficha Restaurada da Mesa!', `${msg.sheet.nome} recuperado do cofre do Mestre.`, '☁️', true);
+        return;
+      }
       if (msg && msg.type === 'GM_PATCH' && msg.patch) {
         const p = msg.patch;
         if (p.hpCurrent !== undefined) state.hpCurrent = p.hpCurrent;
         if (p.dorMarcada !== undefined) state.dorChar = p.dorMarcada;
-        if (p.ammoLoaded !== undefined) state.ammoLoaded = p.ammoLoaded;
-        if (p.ammoReserve !== undefined) state.ammoReserve = p.ammoReserve;
+        if (Array.isArray(p.itens)) {
+          for (let i = 0; i < 10; i++) {
+            const it = p.itens[i] || null;
+            document.getElementById(`i_nome_${i}`).value = it ? (it.nome || '') : '';
+            document.getElementById(`i_esp_${i}`).value  = it ? (it.espaco !== undefined ? String(it.espaco) : '') : '';
+          }
+        }
+        if (p.gunLoaded) state.gunLoaded = { ...state.gunLoaded, ...p.gunLoaded };
+        if (p.ammoLoaded !== undefined) state.gunLoaded[state.activeGunMode] = p.ammoLoaded;
         renderVitalBars();
         renderCylinderUI();
+        updateSpaceBadge();
+        autoSaveActiveCharacter();
         pushDiceToast('Atualização do Mestre', 'O Juiz atualizou seus status na mesa!', '⚖️', true);
       }
     });
@@ -4477,7 +5013,9 @@ function joinGmRoomAsPlayer(code) {
 }
 
 let syncTimer = null;
+let autoSaveReady = false;
 function broadcastSheetToGM() {
+  if (autoSaveReady) autoSaveActiveCharacter();
   if (!state.playerConn || !state.playerConn.open) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
@@ -4485,6 +5023,389 @@ function broadcastSheetToGM() {
       state.playerConn.send({ type: 'SHEET_SYNC', sheet: collectSheetData() });
     }
   }, 160);
+}
+
+// ============================================================================
+// 11B. FORJA HOMEBREW (HABILIDADES, ARMAS & ITENS) + CONTAS DE USUÁRIO & AUTO-SAVE
+// ============================================================================
+function refreshEquipCatalogDropdowns() {
+  const wSel = document.getElementById('weaponCatalogSelect');
+  if (wSel) {
+    wSel.innerHTML = '<option value="">+ Adicionar arma oficial ou Homebrew...</option>';
+    [...CATALOG_WEAPONS, ...state.homebrewWeapons].forEach((w, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${w.isHomebrew ? '⚗️ ' : ''}${w.nome} (Esp. ${w.espaco} | Dano ${w.dano})`;
+      wSel.appendChild(opt);
+    });
+  }
+  const iSel = document.getElementById('itemCatalogSelect');
+  if (iSel) {
+    iSel.innerHTML = '<option value="">+ Adicionar item, munição ou Homebrew...</option>';
+    [...CATALOG_ITEMS, ...state.homebrewItems].forEach((it, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${it.isHomebrew ? '⚗️ ' : ''}${it.nome} (Esp. ${it.espaco})`;
+      iSel.appendChild(opt);
+    });
+  }
+}
+
+function openHomebrewModal(tabId = 'hbPaneSkill') {
+  document.getElementById('modalHomebrew').classList.add('open');
+  document.querySelectorAll('[data-hb-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.hbTab === tabId);
+  });
+  document.querySelectorAll('.hb-pane').forEach(p => {
+    p.style.display = p.id === tabId ? 'block' : 'none';
+  });
+}
+
+function initHomebrewHandlers() {
+  document.querySelectorAll('[data-hb-tab]').forEach(btn => {
+    btn.addEventListener('click', () => openHomebrewModal(btn.dataset.hbTab));
+  });
+
+  document.getElementById('btnSaveHbSkill').addEventListener('click', () => {
+    const nome = document.getElementById('hb_sk_nome').value.trim();
+    const categoria = document.getElementById('hb_sk_cat').value;
+    const desc = document.getElementById('hb_sk_desc').value.trim();
+    const editId = document.getElementById('hb_sk_edit_id').value.trim();
+    if (!nome || !desc) {
+      pushDiceToast('Preencha Nome e Efeito', 'Descreva sua habilidade Homebrew para salvar.', '⚗️', false);
+      return;
+    }
+    const id = editId || ('hb_sk_' + Date.now().toString(36));
+    const existingIdx = state.homebrewSkills.findIndex(x => x.id === id);
+    const obj = { id, nome, categoria, desc };
+    if (existingIdx >= 0) state.homebrewSkills[existingIdx] = obj;
+    else state.homebrewSkills.push(obj);
+
+    localStorage.setItem('sacramento_hb_skills_v3', JSON.stringify(state.homebrewSkills));
+    state.selectedSkills[id] = 1;
+
+    document.getElementById('hb_sk_edit_id').value = '';
+    document.getElementById('hb_sk_nome').value = '';
+    document.getElementById('hb_sk_desc').value = '';
+    document.getElementById('modalHomebrew').classList.remove('open');
+
+    onLevelOrStatsChanged(false);
+    pushDiceToast('Homebrew Criada!', `${nome} equipada na ficha e pronta p/ o PDF!`, '⚗️', true);
+  });
+
+  document.getElementById('btnSaveHbWeapon').addEventListener('click', () => {
+    const nome = document.getElementById('hb_wp_nome').value.trim();
+    const mode = document.getElementById('hb_wp_mode').value;
+    const espaco = document.getElementById('hb_wp_esp').value.trim() || '1';
+    const dano = document.getElementById('hb_wp_dano').value.trim() || '2';
+    const addAmmo = document.getElementById('hb_wp_add_ammo').checked;
+    if (!nome) return;
+
+    const wObj = { nome, espaco, dano, mode, isHomebrew: true };
+    state.homebrewWeapons.push(wObj);
+    localStorage.setItem('sacramento_hb_weapons_v3', JSON.stringify(state.homebrewWeapons));
+    refreshEquipCatalogDropdowns();
+
+    for (let i = 0; i < 4; i++) {
+      const inp = document.getElementById(`w_nome_${i}`);
+      if (!inp.value.trim()) {
+        inp.value = nome;
+        document.getElementById(`w_esp_${i}`).value = espaco;
+        document.getElementById(`w_dano_${i}`).value = dano;
+        break;
+      }
+    }
+    if (mode !== 'melee') {
+      if (addAmmo) addBulletsToInventory(mode, mode === 'revolver' ? 12 : 6);
+      setGunMode(mode);
+    }
+    document.getElementById('hb_wp_nome').value = '';
+    document.getElementById('modalHomebrew').classList.remove('open');
+    updateSpaceBadge();
+    broadcastSheetToGM();
+    pushDiceToast('Arma Homebrew Equipada!', `${nome} (Dano ${dano}) adicionada à ficha!`, '🔫', true);
+  });
+
+  document.getElementById('btnSaveHbItem').addEventListener('click', () => {
+    const nome = document.getElementById('hb_it_nome').value.trim();
+    const espaco = document.getElementById('hb_it_esp').value.trim() || '1';
+    const qtd = Math.max(1, Math.min(5, parseInt(document.getElementById('hb_it_qtd').value, 10) || 1));
+    if (!nome) return;
+
+    state.homebrewItems.push({ nome, espaco, isHomebrew: true });
+    localStorage.setItem('sacramento_hb_items_v3', JSON.stringify(state.homebrewItems));
+    refreshEquipCatalogDropdowns();
+
+    let added = 0;
+    for (let i = 0; i < 10 && added < qtd; i++) {
+      const inp = document.getElementById(`i_nome_${i}`);
+      if (!inp.value.trim()) {
+        inp.value = nome;
+        document.getElementById(`i_esp_${i}`).value = espaco;
+        added++;
+      }
+    }
+    document.getElementById('hb_it_nome').value = '';
+    document.getElementById('modalHomebrew').classList.remove('open');
+    syncAllGunsWithInventory(true);
+    renderCylinderUI();
+    updateSpaceBadge();
+    broadcastSheetToGM();
+    pushDiceToast('Item Homebrew Guardado!', `${added}x ${nome} no inventário!`, '🎒', true);
+  });
+}
+
+// ---------------- SISTEMA DE CONTAS & AUTO-SAVE ----------------
+function getAccountsDb() {
+  try { return JSON.parse(localStorage.getItem('sacramento_accounts_db_v3') || '{}'); } catch (_) { return {}; }
+}
+function saveAccountsDb(db) {
+  try { localStorage.setItem('sacramento_accounts_db_v3', JSON.stringify(db)); } catch (_) {}
+}
+
+function initAccountSystem() {
+  state.currentUser = localStorage.getItem('sacramento_active_user_v3') || '';
+  state.activeCharSlot = localStorage.getItem('sacramento_active_slot_v3') || 'slot_1';
+
+  const chkGm = document.getElementById('acctIsGmCheck');
+  chkGm.addEventListener('change', () => {
+    document.getElementById('acctGmCodeForReg').style.display = chkGm.checked ? 'block' : 'none';
+  });
+
+  document.getElementById('btnOpenAccountModal').addEventListener('click', () => {
+    refreshAccountModalUI();
+    document.getElementById('modalAccount').classList.add('open');
+  });
+
+  document.getElementById('btnAcctRegister').addEventListener('click', () => {
+    const user = document.getElementById('acctUsernameInput').value.trim().toLowerCase();
+    const pass = document.getElementById('acctPasswordInput').value;
+    const isGm = chkGm.checked;
+    const msgEl = document.getElementById('acctAuthMsg');
+
+    if (user.length < 2 || pass.length < 3) {
+      msgEl.textContent = 'Informe um usuário (mín. 2 letras) e senha (mín. 3 caracteres).';
+      msgEl.className = 'status-msg err';
+      return;
+    }
+    const db = getAccountsDb();
+    if (db[user]) {
+      msgEl.textContent = 'Esse nome de usuário já existe neste navegador. Clique em "Entrar na Conta"!';
+      msgEl.className = 'status-msg warn';
+      return;
+    }
+    if (isGm) {
+      const gmCode = document.getElementById('acctGmCodeForReg').value;
+      const storedGmHash = localStorage.getItem('sacramento_gm_pass_hash_v3') || DEFAULT_GM_PASS_HASH;
+      if (simpleHash(gmCode) !== storedGmHash) {
+        msgEl.textContent = 'Para registrar conta de Mestre, confirme a senha do Painel do Mestre.';
+        msgEl.className = 'status-msg err';
+        return;
+      }
+    }
+
+    const slotId = 'slot_' + Date.now().toString(36);
+    state.currentUser = user;
+    state.activeCharSlot = slotId;
+    state.playerId = `u_${user}_${slotId}`;
+    const initialSheet = collectSheetData();
+    initialSheet.id = state.playerId;
+
+    db[user] = {
+      passHash: simpleHash(pass),
+      isGm,
+      activeSlot: slotId,
+      chars: { [slotId]: initialSheet }
+    };
+    saveAccountsDb(db);
+    localStorage.setItem('sacramento_active_user_v3', user);
+    localStorage.setItem('sacramento_active_slot_v3', slotId);
+
+    if (isGm) unlockGmSilently();
+    updateTopAccountLabel();
+    refreshAccountModalUI();
+    pushDiceToast('Conta Criada!', `Bem-vindo, ${user}! Sua ficha agora salva sozinha.`, '👤', true);
+  });
+
+  document.getElementById('btnAcctLogin').addEventListener('click', () => {
+    const user = document.getElementById('acctUsernameInput').value.trim().toLowerCase();
+    const pass = document.getElementById('acctPasswordInput').value;
+    const msgEl = document.getElementById('acctAuthMsg');
+    const db = getAccountsDb();
+    const acct = db[user];
+    if (!acct || acct.passHash !== simpleHash(pass)) {
+      msgEl.textContent = 'Usuário ou senha inválidos (ou ainda não registrado).';
+      msgEl.className = 'status-msg err';
+      return;
+    }
+    state.currentUser = user;
+    const slotId = acct.activeSlot || Object.keys(acct.chars || {})[0] || 'slot_1';
+    state.activeCharSlot = slotId;
+    state.playerId = `u_${user}_${slotId}`;
+    localStorage.setItem('sacramento_active_user_v3', user);
+    localStorage.setItem('sacramento_active_slot_v3', slotId);
+
+    if (acct.chars && acct.chars[slotId]) {
+      applySheetData(acct.chars[slotId]);
+    }
+    if (acct.isGm) unlockGmSilently();
+    updateTopAccountLabel();
+    refreshAccountModalUI();
+    pushDiceToast('Sessão Iniciada!', `Ficha de ${user} restaurada com sucesso!`, '🔑', true);
+  });
+
+  document.getElementById('btnAcctLogout').addEventListener('click', () => {
+    autoSaveActiveCharacter();
+    state.currentUser = '';
+    localStorage.removeItem('sacramento_active_user_v3');
+    updateTopAccountLabel();
+    refreshAccountModalUI();
+  });
+
+  document.getElementById('btnNewCharSlot').addEventListener('click', () => {
+    if (!state.currentUser) return;
+    autoSaveActiveCharacter();
+    const db = getAccountsDb();
+    const acct = db[state.currentUser];
+    if (!acct) return;
+    const newSlot = 'slot_' + Date.now().toString(36);
+    state.activeCharSlot = newSlot;
+    state.playerId = `u_${state.currentUser}_${newSlot}`;
+    localStorage.setItem('sacramento_active_slot_v3', newSlot);
+    clearAllFields();
+    acct.activeSlot = newSlot;
+    acct.chars[newSlot] = collectSheetData();
+    saveAccountsDb(db);
+    refreshAccountModalUI();
+    pushDiceToast('Nova Ficha Criada!', 'Preencha seu novo personagem.', '🤠', true);
+  });
+
+  updateTopAccountLabel();
+}
+
+function unlockGmSilently() {
+  state.gmUnlocked = true;
+  document.getElementById('gmLockScreen').style.display = 'none';
+  document.getElementById('gmDashboardContent').style.display = 'block';
+}
+
+function updateTopAccountLabel() {
+  const lbl = document.getElementById('topAccountLabel');
+  if (!lbl) return;
+  if (state.currentUser) {
+    const db = getAccountsDb();
+    const isGm = db[state.currentUser]?.isGm;
+    lbl.textContent = `${isGm ? '👑 ' : ''}${state.currentUser}`;
+  } else {
+    lbl.textContent = 'Entrar / Registrar';
+  }
+}
+
+function refreshAccountModalUI() {
+  const authBox = document.getElementById('acctAuthBox');
+  const profBox = document.getElementById('acctProfileBox');
+  const db = getAccountsDb();
+  const acct = state.currentUser ? db[state.currentUser] : null;
+
+  if (!acct) {
+    authBox.style.display = 'block';
+    profBox.style.display = 'none';
+    return;
+  }
+  authBox.style.display = 'none';
+  profBox.style.display = 'block';
+  document.getElementById('acctWelcomeTitle').textContent = `${acct.isGm ? '👑 Mestre ' : '🤠 '}${state.currentUser}`;
+  document.getElementById('acctRoleTag').textContent = acct.isGm
+    ? 'Conta de Mestre (Painel do Juiz liberado automaticamente)'
+    : 'Conta de Jogador • Todas as alterações salvam sozinhas';
+
+  const list = document.getElementById('acctSavedCharsList');
+  const entries = Object.entries(acct.chars || {});
+  list.innerHTML = entries.map(([slotId, ch]) => {
+    const active = slotId === state.activeCharSlot;
+    return `
+      <div style="background:var(--bg-card); border:1px solid ${active ? 'var(--crimson-bright)' : 'var(--border-subtle)'}; border-radius:7px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong style="font-family:var(--font-display); font-size:0.95rem;">${active ? '🟢 ' : ''}${escapeHtml(ch.nome || 'Ficha Sem Nome')}</strong>
+          <span style="display:block; font-size:0.74rem; color:var(--text-muted);">Nível ${ch.nivel || 1} • Vida ${ch.hpCurrent ?? 6}/${ch.hpMax ?? 6} • ${escapeHtml(ch.ocupacao || 'Pistoleiro')}</span>
+        </div>
+        <div style="display:flex; gap:5px;">
+          ${!active ? `<button type="button" class="btn-crimson" data-slot-load="${slotId}" style="padding:4px 9px; font-size:0.75rem;">Carregar</button>` : `<span class="badge-counter ok">Em Uso</span>`}
+          ${entries.length > 1 ? `<button type="button" class="btn-surface" data-slot-del="${slotId}" style="padding:4px 8px; font-size:0.75rem;">🗑️</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  list.onclick = (e) => {
+    const loadBtn = e.target.closest('[data-slot-load]');
+    if (loadBtn) {
+      autoSaveActiveCharacter();
+      const sId = loadBtn.dataset.slotLoad;
+      state.activeCharSlot = sId;
+      state.playerId = `u_${state.currentUser}_${sId}`;
+      localStorage.setItem('sacramento_active_slot_v3', sId);
+      acct.activeSlot = sId;
+      saveAccountsDb(db);
+      applySheetData(acct.chars[sId]);
+      refreshAccountModalUI();
+      return;
+    }
+    const delBtn = e.target.closest('[data-slot-del]');
+    if (delBtn) {
+      const sId = delBtn.dataset.slotDel;
+      delete acct.chars[sId];
+      if (state.activeCharSlot === sId) {
+        const nextSlot = Object.keys(acct.chars)[0];
+        state.activeCharSlot = nextSlot;
+        acct.activeSlot = nextSlot;
+        localStorage.setItem('sacramento_active_slot_v3', nextSlot);
+        applySheetData(acct.chars[nextSlot]);
+      }
+      saveAccountsDb(db);
+      refreshAccountModalUI();
+    }
+  };
+}
+
+function autoSaveActiveCharacter() {
+  try {
+    const snap = collectSheetData();
+    // Sempre salva também no slot rápido do navegador para nunca perder mesmo sem login!
+    localStorage.setItem('sacramento_autosave_guest_v3', JSON.stringify(snap));
+    if (state.currentUser) {
+      const db = getAccountsDb();
+      if (db[state.currentUser]) {
+        if (!db[state.currentUser].chars) db[state.currentUser].chars = {};
+        db[state.currentUser].chars[state.activeCharSlot] = snap;
+        db[state.currentUser].activeSlot = state.activeCharSlot;
+        saveAccountsDb(db);
+      }
+    }
+  } catch (_) {}
+}
+
+function restoreSavedSessionOnStartup() {
+  try {
+    const db = getAccountsDb();
+    if (state.currentUser && db[state.currentUser]) {
+      const acct = db[state.currentUser];
+      if (acct.isGm) unlockGmSilently();
+      const slot = acct.activeSlot || Object.keys(acct.chars || {})[0];
+      if (slot && acct.chars && acct.chars[slot]) {
+        state.activeCharSlot = slot;
+        state.playerId = `u_${state.currentUser}_${slot}`;
+        applySheetData(acct.chars[slot]);
+        autoSaveReady = true;
+        return;
+      }
+    }
+    const guestSnap = localStorage.getItem('sacramento_autosave_guest_v3');
+    if (guestSnap) {
+      applySheetData(JSON.parse(guestSnap));
+    }
+  } catch (_) {}
+  autoSaveReady = true;
 }
 
 // ============================================================================
